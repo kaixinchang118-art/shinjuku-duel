@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0a10">
+<title>新宿大战 ｜ 史上最强 VS 现代最强</title>
+<meta name="description" content="五条悟 VS 宿傩，双人像素格斗">
+<link rel="icon" href="assets/icon.svg">
+<style>
+@font-face{font-family:"NS";font-weight:700;src:url(assets/font/song.woff2) format("woff2");font-display:block}
+@font-face{font-family:"ZM";src:url(assets/font/zhimang.woff2) format("woff2");font-display:block}
+:root{color-scheme:dark;--ink:#0b0a10;--paper:#f4f0e4;--one:#2f9bff;--two:#ee2f2a;--gold:#ffd76a;--song:"NS","Noto Serif CJK SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{--vw:100vw;--vh:100vh;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);font:700 16px var(--song);color:var(--paper)}
+@supports (height:100dvh){body{--vh:100dvh}}
+#root{position:fixed;left:0;top:0;width:var(--vw);height:var(--vh);display:grid;place-items:center}
+[hidden]{display:none!important}
+#stage{position:relative;width:min(var(--vw),calc(var(--vh)*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;-webkit-user-select:none;user-select:none}
+#view{width:100%;height:100%;display:block}
+.scr,.lay{position:absolute;inset:0}
+/* 按钮只有字；选中时，一笔白墨刷在字后面 */
+button{position:relative;isolation:isolate;font:inherit;font-size:1.9cqw;line-height:1;letter-spacing:.12em;color:var(--paper);background:none;border:0;padding:1.05cqw 1.7cqw;cursor:pointer;white-space:nowrap;text-shadow:0 0 .5cqw var(--ink),0 0 .2cqw var(--ink);transition:color .1s}
+button::before{content:"";position:absolute;z-index:-1;inset:-.1cqw -.5cqw;background:url(assets/img/inkA.webp) center/100% 100% no-repeat;transform:scaleX(0);transform-origin:left;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+button:focus-visible,button:active,button.on{color:var(--ink);outline:none;text-shadow:none}
+button:focus-visible::before,button:active::before,button.on::before{transform:none}
+@media (hover:hover){button:hover{color:var(--ink);text-shadow:none}button:hover::before{transform:none}}
+.row{display:flex;gap:.7cqw;justify-content:center;align-items:center}
+#title .row{position:absolute;left:0;right:0;bottom:1.5cqh}
+#title .opt{bottom:auto;top:1.6cqh;left:auto;right:1.4cqw}
+.opt button{font-size:1.25cqw;padding:.7cqw 1.1cqw}
+/* 白底上的按钮：字换成黑的 */
+#stage .lt button{color:var(--ink);text-shadow:0 0 .3cqw var(--paper),0 0 .3cqw var(--paper)}#stage .lt button::before{filter:brightness(0)}#stage .lt button:is(:active,:focus-visible){color:var(--paper);text-shadow:none}@media (hover:hover){#stage .lt button:hover{color:var(--paper);text-shadow:none}}
+/* 载入：红蓝两道线从两边往中间撞 */
+#load{--k:0;display:grid;place-content:center;justify-items:center;gap:3cqh;background:var(--ink);font-size:1.6cqw;letter-spacing:.4em}
+#load span{position:relative;width:60cqw;height:.5cqh;background:#24212e}
+#load span::before,#load span::after{content:"";position:absolute;top:0;bottom:0;width:calc(50%*var(--k))}
+#load span::before{left:0;background:var(--two)}#load span::after{right:0;background:var(--one)}
+#selT{position:absolute;z-index:1;pointer-events:none;top:auto;bottom:12.5cqh;left:0;right:0;text-align:center;font-size:1.5cqw;letter-spacing:.5em;text-indent:.5em;text-shadow:0 0 1cqw var(--ink),0 0 .3cqw var(--ink)}
+#select .pick{position:absolute;top:0;bottom:17cqh;width:50cqw;padding:0;letter-spacing:0;color:var(--paper);text-align:left;text-shadow:0 0 1cqw var(--ink),0 0 .3cqw var(--ink)}
+#select .pick::before{display:none}
+#p1{left:0}#p2{right:0}#p2 .tx{text-align:right}
+.tx{position:absolute;bottom:2cqh;left:3cqw;right:3cqw;opacity:.55;transition:opacity .2s}.pick.on .tx{opacity:1}
+.tx::before{content:"";position:absolute;z-index:-1;inset:-22cqh -3cqw -14cqh;background:radial-gradient(24cqw 23cqh at 11cqw 57%,rgba(11,10,16,.86),rgba(11,10,16,0))}#p2 .tx::before{background:radial-gradient(24cqw 23cqh at calc(100% - 11cqw) 57%,rgba(11,10,16,.86),rgba(11,10,16,0))}
+.tx .ep{display:block;font-size:1.7cqw;letter-spacing:.5em;color:var(--c)}#p2 .ep{margin-right:-.5em}
+.tx .nm{display:block;font:400 8.4cqw/1.05 "ZM","STXingkai",cursive}
+#select .pick:focus-visible .nm{text-decoration:underline;text-decoration-thickness:.25cqw;text-underline-offset:1cqw}
+#select .foot{position:absolute;left:0;right:0;bottom:3.4cqh;gap:3cqw}
+.go{font-size:2.9cqw;color:var(--gold)}
+.lay{background:rgba(11,10,16,.88);display:grid;place-content:center;gap:4cqh;justify-items:center;z-index:2}
+.lay h2{font:400 9cqw/1 "ZM","STXingkai",cursive}
+#moves{background:var(--ink);align-content:center;gap:2.2cqh;padding:2cqh 2cqw;overflow:auto}
+#moves h2{font-size:4.4cqw}.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;width:94cqw}
+section{border-top:.3cqw solid var(--c);padding-top:1.4cqh}h3{font-size:1.55cqw;color:var(--c);margin-bottom:1.4cqh}
+dl{display:grid;grid-template-columns:auto 1fr;align-content:start;gap:.9cqh .9cqw;font-size:1.12cqw;line-height:1.3}dt{color:var(--gold);white-space:nowrap}dd{margin:0}
+.base{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;width:94cqw;border-top:.1cqw solid #4a4556;padding-top:1.8cqh}
+#end{position:absolute;right:2.4cqw;bottom:2.4cqh}#end button{font-size:1.7cqw}
+#show .side{position:absolute;right:1.6cqw;top:3cqh;bottom:3cqh;width:33cqw;display:flex;flex-direction:column;gap:1.6cqh}
+#show button{font-size:1.12cqw;letter-spacing:.02em;padding:1.25cqh .6cqw;border-bottom:.1cqw solid #3a3546}
+#g1,#g2{display:grid;grid-template-columns:1fr 1fr;gap:.5cqh .8cqw}#g2{flex:1;align-content:start}#show .row{justify-content:stretch}#show .row button{flex:1}
+/* ---- 触屏：竖着拿时把整个画面转 90°，菜单的字和按钮放大，两边是摇杆和按钮（js/touch.js） ---- */
+.touch{position:fixed;inset:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.touch.tall{--vw:100vh;--vh:100vw;--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px)}
+@supports (height:100dvh){.touch.tall{--vw:100dvh}}
+.tall #root{left:100vw;transform:rotate(90deg);transform-origin:0 0}
+.fs,.ps{display:none}.touch.full .fs{display:block}
+.touch button{font-size:2.5cqw;padding:1.8cqw 1.7cqw}.touch [data-a=pvp]{display:none}
+.touch #title .row{bottom:calc(1.2cqh + var(--sb))}.touch .opt button{font-size:2cqw;padding:1.5cqw 1.4cqw}.touch #title .opt{bottom:auto;gap:1cqw}.touch .opt.lt button{background:rgba(244,240,228,.94);border:.25cqw solid var(--ink);padding:1.2cqw 1.3cqw}.touch .opt.lt button::before{display:none}.touch #stage .opt.lt button:active{background:var(--ink);border-color:var(--paper)}
+.touch #select .foot{bottom:calc(1.8cqh + var(--sb));gap:2.4cqw}.touch #selT{bottom:15cqh;font-size:2cqw}.touch .go{font-size:3.4cqw}.touch #select .pick{padding:0;bottom:19cqh}
+.touch #end button{font-size:2.6cqw}.touch #end{bottom:calc(2.4cqh + var(--sb))}
+.touch .ps{display:block;position:absolute;left:50%;top:13.6cqh;width:9cqw;height:7cqw;margin-left:-4.5cqw;padding:0}.touch .ps::before{display:none}
+.ps::after{content:"";position:absolute;left:50%;top:50%;width:.9cqw;height:2.7cqw;margin:-1.35cqw 0 0 -1.35cqw;background:var(--paper);box-shadow:1.8cqw 0 var(--paper),0 0 0 .3cqw var(--ink),1.8cqw 0 0 .3cqw var(--ink)}
+.touch #show .side{width:36cqw;gap:1.4cqh}.touch #show button{font-size:1.72cqw;padding:2.3cqh .5cqw}.touch #g2{display:block;min-height:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;border:solid #3a3546;border-width:.1cqw 0}.touch #g2 button{display:block;width:100%}.touch #g2 button::before{inset:0}.touch #show .row button{font-size:2cqw}
+.touch #moves{display:block;padding:3cqh calc(3cqw + var(--sr)) 0 3cqw;touch-action:pan-x pan-y;overscroll-behavior:contain;text-align:center}.touch #moves h2{font-size:6cqw;margin-bottom:2cqh}
+.touch .cols,.touch .base{grid-template-columns:1fr 1fr;gap:3cqh 3cqw;width:auto;text-align:left}.touch .cols{margin-bottom:4cqh}.touch h3{font-size:2.4cqw}.touch dl{font-size:1.95cqw;gap:1.3cqh 1.2cqw}
+.touch #moves>button{position:sticky;bottom:0;left:0;right:0;width:100%;margin-top:2cqh;padding:2.2cqw;background:linear-gradient(#0b0a1000,var(--ink) 34%)}
+#pad{position:absolute;inset:0;z-index:1;pointer-events:none;touch-action:none;font:400 calc(var(--u)*6)/1 "ZM","STXingkai",cursive;color:var(--paper)}
+.zone,.keys{position:absolute;bottom:0;pointer-events:auto;touch-action:none}.zone{left:0;width:46%;height:84%}.keys{right:0;width:calc(var(--u)*53 + var(--sr));height:calc(var(--u)*66 + var(--sb))}
+/* 底盘和按钮：墨底白边，圆得不太规矩，像手画的 */
+.stick,.stick i,.keys b{position:absolute;display:grid;place-items:center;border:calc(var(--u)*.6) solid rgba(244,240,228,.9);border-radius:48% 52% 51% 49%/52% 49% 51% 48%;background:rgba(11,10,16,.64)}
+.stick{left:calc(var(--u)*5 + var(--sl));bottom:calc(var(--u)*6 + var(--sb));width:calc(var(--u)*34);height:calc(var(--u)*34);border-color:rgba(244,240,228,.6);background:rgba(11,10,16,.4)}
+.stick::before{content:"";position:absolute;left:7%;right:7%;top:50%;height:calc(var(--u)*4);transform:translateY(-50%);background:linear-gradient(var(--paper),var(--paper));opacity:.8;clip-path:polygon(0 50%,8% 0,8% 100%,0 50%,100% 50%,92% 0,92% 100%,100% 50%)}
+.stick::after{content:"防御";position:absolute;bottom:5%;font-size:calc(var(--u)*5)}.stick.dn::after{color:var(--gold)}
+.stick i{width:calc(var(--u)*15);height:calc(var(--u)*15);background:rgba(244,240,228,.24);will-change:transform}.stick.on i{background:rgba(244,240,228,.62)}
+.keys b{font-weight:400;transition:opacity .15s,transform .15s;text-shadow:0 0 calc(var(--u)*.8) var(--ink),0 0 calc(var(--u)*.4) var(--ink)}.keys b:nth-child(odd){border-radius:52% 48% 49% 51%/48% 52% 48% 52%}
+.keys [data-k=atk]{font-size:calc(var(--u)*8)}.keys [data-k=ult],.keys [data-k=wake]{border-color:var(--gold);color:var(--gold)}
+.keys .dim{opacity:.42}.keys .off{opacity:0;transform:scale(.6)}.keys .on{background:var(--paper);color:var(--ink);text-shadow:none;transform:scale(1.08)}
+[data-m=rest] .stick,[data-m=can] .stick,[data-m=mash] .stick{opacity:0}[data-m=can] [data-k=ult],[data-m=mash] [data-k=atk]{animation:beat .4s infinite alternate}@keyframes beat{to{transform:scale(1.14);background:rgba(244,240,228,.4)}}
+@media (prefers-reduced-motion:reduce){button,button::before,.tx{transition:none}}
+</style>
+</head>
+<body>
+<div id="root">
+<main id="stage">
+  <canvas id="view" width="1280" height="720" aria-label="游戏画面"></canvas>
+  <div class="scr" id="load"><p>新宿大战</p><span></span></div>
+  <div class="scr" id="title" hidden>
+    <div class="row opt lt"><button data-a="sound" title="声音 (M)" aria-keyshortcuts="M">开启声音</button><button class="fs" data-a="full">全屏</button><button data-a="calm">晃动：强</button></div>
+    <div class="row"><button data-a="ai" data-first>单人对战</button><button data-a="pvp">双人对战</button><button data-a="train">练习</button><button data-a="show">看动作</button><button data-a="moves">出招表</button></div>
+  </div>
+  <div class="scr" id="show" hidden><div class="side"><div id="g1"></div><div id="g2"></div><div class="row"><button data-a="slow">速度：正常</button><button data-a="title" data-first>返回</button></div></div></div>
+  <div class="scr" id="select" hidden>
+    <h2 id="selT"></h2>
+    <button class="pick" id="p1" data-a="p1"><div class="tx"><span class="ep"></span><span class="nm"></span></div></button>
+    <button class="pick" id="p2" data-a="p2"><div class="tx"><span class="ep"></span><span class="nm"></span></div></button>
+    <div class="row foot"><button data-a="title">返回</button><div class="row" id="lv"><button data-lv="0">简单</button><button data-lv="1">普通</button><button data-lv="2">困难</button></div><button class="go" data-a="go" data-first>开打</button></div>
+  </div>
+  <div class="scr" id="fight" hidden><button class="ps" data-a="pause" aria-label="暂停"></button></div>
+  <div class="scr" id="ending" hidden><div class="row" id="end" hidden><button data-a="again">再打一场</button><button data-a="select">换角色</button><button data-a="title">回标题</button></div></div>
+  <div class="lay" id="pause" hidden><h2>暂停</h2><div class="row"><button data-a="resume">继续</button><button data-a="sound" title="声音 (M)" aria-keyshortcuts="M">开启声音</button><button data-a="moves">出招表</button><button data-a="calm">晃动：强</button><button class="fs" data-a="full">全屏</button><button data-a="title">回标题</button></div></div>
+  <div class="lay" id="moves" hidden><h2>出招表</h2><div class="cols"></div><div class="base"></div><button data-a="unmoves">关闭</button></div>
+</main>
+<div id="pad" aria-hidden="true" hidden></div>
+</div>
+<script src="js/config.js"></script><script src="js/art.js"></script><script src="js/pixel.js"></script><script src="js/line.js"></script><script src="js/flow.js"></script><script src="js/paint.js"></script><script src="js/comic.js"></script><script src="js/techniques.js"></script><script src="js/chars.js"></script><script src="js/anim.js"></script><script src="js/engine.js"></script><script src="js/second.js"></script><script src="js/moves.js"></script><script src="js/ai.js"></script><script src="js/hard.js"></script><script src="js/stage.js"></script><script src="js/hit.js"></script><script src="js/surge.js"></script><script src="js/fx.js"></script><script src="js/impact.js"></script><script src="js/render.js"></script><script src="js/eyes.js"></script><script src="js/cutin.js"></script><script src="js/demo.js"></script><script src="js/scenes.js"></script><script src="js/touch.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+</body>
+</html>
